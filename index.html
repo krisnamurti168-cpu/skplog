@@ -2134,7 +2134,38 @@ function logoutLocal() {
   go('screen-login');
 }
 
-function initAuth() {
+async function initAuth() {
+  const ssoToken = new URLSearchParams(window.location.search).get('token');
+  if (ssoToken) {
+    window.history.replaceState({}, '', window.location.pathname);
+    setLoading(true);
+    try {
+      const result = await fetchJsonWithRetry(APPS_SCRIPT_URL, {
+        method: 'POST',
+        body: JSON.stringify({ action: 'ssoLogin', token: ssoToken }),
+      }, { retries: 2, timeoutMs: 30000, retryDelayMs: 800 });
+
+      if (result.success && result.user) {
+        currentUser = result.user;
+        storeAuth(currentUser, true);
+        updateAuthUI();
+        setLoading(false);
+        go('screen-home');
+        loadMasterData({ silent: true });
+        return;
+      }
+      setLoading(false);
+      logoutLocal();
+      showToast(result.error || 'Login SSO gagal');
+      return;
+    } catch (e) {
+      setLoading(false);
+      logoutLocal();
+      showToast('SSO gagal menghubungi server SOIMAH.');
+      return;
+    }
+  }
+
   const saved = getStoredAuth();
   if (saved && saved.token) {
     currentUser = saved;
