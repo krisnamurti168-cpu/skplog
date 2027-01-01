@@ -1259,7 +1259,7 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
         <option>Piket Keamanan</option>
         <option>Pencatatan Kendaraan</option>
         <option>Surat dan Paket</option>
-        <option>Pengecekan Genset</option>
+        <option>Monitoring CCTV</option>
       </select>
     </div>
 
@@ -1432,7 +1432,7 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
 
     <!-- ─ Genset ─ -->
     <div id="sec-genset-fields" class="hidden">
-      <span class="divider-label">Kondisi Genset</span>
+      <span class="divider-label">Pengecekan Genset</span>
       <div class="form-group">
         <label>Kondisi Accu</label>
         <div class="enum-group">
@@ -1457,21 +1457,66 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
         </div>
         <input type="hidden" id="sec-stok-bbm">
       </div>
-      <div class="form-group hidden" id="sec-foto-genset-wrap">
-        <label>Foto Kondisi Genset <span class="req">*</span></label>
-        <div class="photo-picker">
-        <button type="button" class="photo-pick-btn" onclick="openCamera('sec-foto-genset')"><span class="icon">📷</span> Kamera</button>
-        <button type="button" class="photo-pick-btn" onclick="document.getElementById('sec-foto-genset-file').click()"><span class="icon">🖼️</span> Galeri</button>
+      <div class="form-group hidden" id="sec-genset-fu-hint" style="font-size:12px;color:#A05A00;background:#FFF3E0;padding:8px 10px;border-radius:8px">
+        ⚠️ Kondisi genset Tidak Baik — Follow Up otomatis diaktifkan. Foto masalah genset diupload di <b>Foto Follow Up</b>.
       </div>
-      <input type="file" id="sec-foto-genset-file" accept="image/*" class="photo-hidden" onchange="handleGalleryPick('sec-foto-genset', this)">
-      <div id="sec-foto-genset-preview-wrap" class="photo-hidden">
-        <div class="photo-preview-wrap">
-          <img id="sec-foto-genset-preview" class="photo-preview">
-          <button type="button" class="photo-clear-btn" onclick="clearPhoto('sec-foto-genset')">×</button>
+    </div>
+
+    <!-- ─ Monitoring CCTV ─ -->
+    <div id="sec-cctv-fields" class="hidden">
+      <span class="divider-label">Monitoring CCTV</span>
+      <div class="form-group">
+        <label>Shift <span class="req">*</span></label>
+        <div class="enum-group">
+          <button class="enum-btn" onclick="enumSelect(this,'sec-shift')">Pagi</button>
+          <button class="enum-btn" onclick="enumSelect(this,'sec-shift')">Siang</button>
+          <button class="enum-btn" onclick="enumSelect(this,'sec-shift')">Malam</button>
         </div>
-        <div class="photo-info" id="sec-foto-genset-info"></div>
       </div>
-      <input type="hidden" id="sec-foto-genset">
+      <div class="form-group">
+        <label>Kondisi Kamera <span class="req">*</span></label>
+        <div class="enum-group">
+          <button class="enum-btn" onclick="secSetCctv('cctvKondisi','Semua Normal',this)">Semua Normal</button>
+          <button class="enum-btn" onclick="secSetCctv('cctvKondisi','Ada Gangguan',this)">Ada Gangguan</button>
+        </div>
+      </div>
+      <div class="form-group hidden" id="sec-cctv-bermasalah-wrap">
+        <label>Kamera Bermasalah &amp; Gangguannya <span class="req">*</span></label>
+        <textarea id="sec-cctv-bermasalah" placeholder="Contoh: Kamera parkir depan mati; kamera lobi buram"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Status Rekaman (NVR/DVR) <span class="req">*</span></label>
+        <div class="enum-group">
+          <button class="enum-btn" onclick="secSetCctv('cctvRekaman','Merekam Normal',this)">Merekam Normal</button>
+          <button class="enum-btn" onclick="secSetCctv('cctvRekaman','Tidak Merekam',this)">Tidak Merekam</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Ada Temuan Aktivitas Mencurigakan?</label>
+        <div class="enum-group">
+          <button class="enum-btn" onclick="secSetCctv('cctvTemuan','Tidak Ada',this)">Tidak Ada</button>
+          <button class="enum-btn" onclick="secSetCctv('cctvTemuan','Ada',this)">Ada</button>
+        </div>
+      </div>
+      <div class="form-group hidden" id="sec-cctv-temuan-wrap">
+        <label>Keterangan Temuan <span class="req">*</span></label>
+        <textarea id="sec-cctv-temuan" placeholder="Jam, kamera/lokasi, dan apa yang terlihat"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Foto Layar Monitor CCTV <span class="req">*</span></label>
+        <div class="photo-picker">
+        <button type="button" class="photo-pick-btn" onclick="openCamera('sec-foto-cctv')"><span class="icon">📷</span> Kamera</button>
+        <button type="button" class="photo-pick-btn" onclick="document.getElementById('sec-foto-cctv-file').click()"><span class="icon">🖼️</span> Galeri</button>
+      </div>
+      <input type="file" id="sec-foto-cctv-file" accept="image/*" class="photo-hidden" onchange="handleGalleryPick('sec-foto-cctv', this)">
+      <div id="sec-foto-cctv-preview-wrap" class="photo-hidden">
+        <div class="photo-preview-wrap">
+          <img id="sec-foto-cctv-preview" class="photo-preview">
+          <button type="button" class="photo-clear-btn" onclick="clearPhoto('sec-foto-cctv')">×</button>
+        </div>
+        <div class="photo-info" id="sec-foto-cctv-info"></div>
+      </div>
+      <input type="hidden" id="sec-foto-cctv">
       </div>
     </div>
 
@@ -1578,6 +1623,7 @@ select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.o
       <button class="filter-tab" onclick="listFilter('security','Pencatatan Kendaraan',this)">Kendaraan</button>
       <button class="filter-tab" onclick="listFilter('security','Surat dan Paket',this)">Surat</button>
       <button class="filter-tab" onclick="listFilter('security','Pengecekan Genset',this)">Genset</button>
+      <button class="filter-tab" onclick="listFilter('security','Monitoring CCTV',this)">CCTV</button>
     </div>
     <div class="filter-tabs" id="sec-status-filters" style="margin-top:6px">
       <button class="filter-tab active" onclick="roleStatusFilter('security','semua',this)">Semua Status</button>
@@ -1794,7 +1840,8 @@ const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwTJQn7x8v-ez-k
 // ── State ─────────────────────────────────────────────────────
 let masterData = {};
 let csState = { kegiatan: '', kantor: '', lokasi: '', fu: 'N' };
-let secState = { kantor: '', jenisKeg: '', statusKend: '', tipeKend: '', kondisiAccu: '', kondisiRadiator: '', fu: 'N', kejadian: 'N', statusSurat: 'Belum' };
+let secState = { kantor: '', jenisKeg: '', statusKend: '', tipeKend: '', kondisiAccu: '', kondisiRadiator: '', fu: 'N', kejadian: 'N', statusSurat: 'Belum',
+                 cctvKondisi: '', cctvRekaman: '', cctvTemuan: '' };
 let drvState = { fu: 'N', tipeKeg: '' };
 let dashData = [];
 let currentUser = null;
@@ -2531,7 +2578,7 @@ function loadDemoData() {
     ],
     kegiatanPiket: [
       {KegiatanPiketID:'KP002',NamaKegiatanPiket:'Serah Terima Tugas Jaga',Kantor:'Kantor Kalasan, Kantor Veteran'},
-      {KegiatanPiketID:'KP003',NamaKegiatanPiket:'Monitoring CCTV',Kantor:'Kantor Kalasan, Kantor Veteran'},
+      {KegiatanPiketID:'KP016',NamaKegiatanPiket:'Pengecekan Genset',Kantor:'Kantor Kalasan, Kantor Veteran'},
       {KegiatanPiketID:'KP004',NamaKegiatanPiket:'Pencatatan buku tamu',Kantor:'Kantor Kalasan, Kantor Veteran'},
       {KegiatanPiketID:'KP005',NamaKegiatanPiket:'Lainnya',Kantor:'Kantor Kalasan, Kantor Veteran'},
       {KegiatanPiketID:'KP006',NamaKegiatanPiket:'Kontrol Titik Barang (Gudang)',Kantor:'Kantor Kalasan'},
@@ -3209,25 +3256,62 @@ function secSetKantor(kantor, btn) {
 function secOnKegiatan() {
   secState.jenisKeg = val('sec-kegiatan');
   hide('sec-piket-fields'); hide('sec-kendaraan-fields');
-  hide('sec-surat-fields'); hide('sec-genset-fields');
+  hide('sec-surat-fields'); hide('sec-genset-fields'); hide('sec-cctv-fields');
+  // Shift dipakai Piket & CCTV — kosongkan saat ganti kegiatan
+  document.getElementById('sec-shift').value = '';
+  document.querySelectorAll('#sec-piket-fields .enum-btn.active, #sec-cctv-fields .enum-btn.active')
+    .forEach(b => b.classList.remove('active'));
   if (secState.jenisKeg === 'Piket Keamanan') { show('sec-piket-fields'); secUpdatePiketList(); }
   else if (secState.jenisKeg === 'Pencatatan Kendaraan') show('sec-kendaraan-fields');
   else if (secState.jenisKeg === 'Surat dan Paket') show('sec-surat-fields');
-  else if (secState.jenisKeg === 'Pengecekan Genset') show('sec-genset-fields');
+  else if (secState.jenisKeg === 'Monitoring CCTV') show('sec-cctv-fields');
+}
+
+// Centangan Piket yang namanya mengandung "genset" (KP016) memunculkan form genset.
+// Data tetap tersimpan di kolom KondisiAccu / KondisiRadiator / StokBBMGenset.
+function secIsGensetChecked() {
+  return [...document.querySelectorAll('#sec-piket-list input:checked')]
+    .some(cb => String(cb.dataset.nama || '').toLowerCase().includes('genset'));
+}
+
+function secUpdateGensetVisibility() {
+  const on = val('sec-kegiatan') === 'Piket Keamanan' && secIsGensetChecked();
+  document.getElementById('sec-genset-fields').classList.toggle('hidden', !on);
+  if (!on) {
+    secState.kondisiAccu = ''; secState.kondisiRadiator = '';
+    document.getElementById('sec-stok-bbm').value = '';
+    document.querySelectorAll('#sec-genset-fields .enum-btn.active').forEach(b => b.classList.remove('active'));
+    document.getElementById('sec-genset-fu-hint').classList.add('hidden');
+  }
+}
+
+function secSetCctv(key, v, btn) {
+  secState[key] = v;
+  btn.closest('.enum-group').querySelectorAll('.enum-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('sec-cctv-bermasalah-wrap').classList.toggle('hidden', secState.cctvKondisi !== 'Ada Gangguan');
+  document.getElementById('sec-cctv-temuan-wrap').classList.toggle('hidden', secState.cctvTemuan !== 'Ada');
 }
 
 function secUpdatePiketList() {
   const container = document.getElementById('sec-piket-list');
   if (!container) return;
-  const filtered = (masterData.kegiatanPiket || []).filter(k =>
-    !secState.kantor || (k.Kantor && k.Kantor.includes(secState.kantor))
-  );
+  const filtered = (masterData.kegiatanPiket || []).filter(k => {
+    const kantorMaster = String(k.Kantor || '').trim();
+    if (!kantorMaster) return false; // Kantor kosong = item nonaktif (mis. KP003)
+    if (String(k.NamaKegiatanPiket || '').toLowerCase().includes('cctv')) return false; // CCTV = kegiatan sendiri
+    return !secState.kantor || kantorMaster.includes(secState.kantor);
+  });
   container.innerHTML = '';
   filtered.forEach(k => {
     const div = document.createElement('div');
     div.className = 'checkbox-item';
     div.innerHTML = `<input type="checkbox" value="${k.KegiatanPiketID}"><span>${k.NamaKegiatanPiket}</span>`;
-    div.onclick = () => { const cb = div.querySelector('input'); cb.checked = !cb.checked; div.classList.toggle('checked', cb.checked); };
+    div.querySelector('input').dataset.nama = k.NamaKegiatanPiket || '';
+    div.onclick = () => {
+      const cb = div.querySelector('input'); cb.checked = !cb.checked; div.classList.toggle('checked', cb.checked);
+      secUpdateGensetVisibility();
+    };
     container.appendChild(div);
   });
 
@@ -3249,6 +3333,7 @@ function secUpdatePiketList() {
     }
   };
   container.appendChild(lainnya);
+  secUpdateGensetVisibility();
 }
 
 function secShiftLainnya(btn) {
@@ -3340,7 +3425,8 @@ function secSetKondisi(type, v, btn) {
   btn.closest('.enum-group').querySelectorAll('.enum-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   const adaTidakBaik = secState.kondisiAccu === 'Tidak Baik' || secState.kondisiRadiator === 'Tidak Baik';
-  document.getElementById('sec-foto-genset-wrap').classList.toggle('hidden', !adaTidakBaik);
+  document.getElementById('sec-genset-fu-hint').classList.toggle('hidden', !adaTidakBaik);
+  if (adaTidakBaik && secState.fu !== 'Y') secSetFU('Y');
 }
 
 function secSetFU(v) {
@@ -3359,6 +3445,27 @@ function secSetStatus(v) {
 async function submitSecurity() {
   if (!val('sec-pegawai')) { showToast('Pilih nama pegawai dulu'); return; }
   if (!val('sec-kegiatan')) { showToast('Pilih jenis kegiatan'); return; }
+
+  const isPiket  = val('sec-kegiatan') === 'Piket Keamanan';
+  const isGenset = isPiket && secIsGensetChecked();
+  const isCctv   = val('sec-kegiatan') === 'Monitoring CCTV';
+
+  if (isGenset) {
+    if (!secState.kondisiAccu || !secState.kondisiRadiator || !val('sec-stok-bbm')) {
+      showToast('Lengkapi kondisi Accu, Radiator, dan Stok BBM genset'); return;
+    }
+    const adaTidakBaik = secState.kondisiAccu === 'Tidak Baik' || secState.kondisiRadiator === 'Tidak Baik';
+    if (adaTidakBaik && secState.fu !== 'Y') { showToast('Genset Tidak Baik: aktifkan Follow Up'); return; }
+  }
+  if (isCctv) {
+    if (!val('sec-shift')) { showToast('Pilih shift monitoring CCTV'); return; }
+    if (!secState.cctvKondisi) { showToast('Pilih kondisi kamera CCTV'); return; }
+    if (secState.cctvKondisi === 'Ada Gangguan' && !val('sec-cctv-bermasalah').trim()) { showToast('Tulis kamera yang bermasalah'); return; }
+    if (!secState.cctvRekaman) { showToast('Pilih status rekaman NVR/DVR'); return; }
+    if (secState.cctvTemuan === 'Ada' && !val('sec-cctv-temuan').trim()) { showToast('Tulis keterangan temuan'); return; }
+    if (!val('sec-foto-cctv')) { showToast('Foto layar monitor CCTV wajib diisi'); return; }
+  }
+
   if (secState.fu === 'Y') {
     if (!val('sec-prioritas')) { showToast('Pilih prioritas follow up'); return; }
     if (!val('sec-detail-laporan').trim()) { showToast('Isi detail laporan follow up'); return; }
@@ -3405,9 +3512,9 @@ async function submitSecurity() {
     namaPegawai: val('sec-pegawai'),
     kantor: secState.kantor,
     jenisKegiatan: val('sec-kegiatan'),
-    shift: val('sec-shift'),
-    shiftLainnya: val('sec-shift-lainnya'),
-    kegiatanPiket: kegiatanPiketChecked,
+    shift: (isPiket || isCctv) ? val('sec-shift') : '',
+    shiftLainnya: isPiket ? val('sec-shift-lainnya') : '',
+    kegiatanPiket: isPiket ? kegiatanPiketChecked : '',
     statusKendaraan: secState.statusKend,
     jamMasuk: val('sec-jam-masuk'),
     jamKeluar: val('sec-jam-keluar'),
@@ -3425,15 +3532,20 @@ async function submitSecurity() {
     jumlah: val('sec-jumlah-paket'),
     keteranganPaket: val('sec-ket-paket'),
     statusPengiriman: secState.statusSurat,
-    kondisiAccu: secState.kondisiAccu,
-    kondisiRadiator: secState.kondisiRadiator,
-    stokBBMGenset: val('sec-stok-bbm'),
+    kondisiAccu: isGenset ? secState.kondisiAccu : '',
+    kondisiRadiator: isGenset ? secState.kondisiRadiator : '',
+    stokBBMGenset: isGenset ? val('sec-stok-bbm') : '',
+    kondisiCctv: isCctv ? secState.cctvKondisi : '',
+    kameraBermasalah: (isCctv && secState.cctvKondisi === 'Ada Gangguan') ? val('sec-cctv-bermasalah') : '',
+    statusRekamanCctv: isCctv ? secState.cctvRekaman : '',
+    kejadianKhusus: isCctv ? (secState.cctvTemuan === 'Ada' ? 'Ada' : 'Tidak Ada') : '',
+    detailKejadian: (isCctv && secState.cctvTemuan === 'Ada') ? val('sec-cctv-temuan') : '',
     perluFollowUp: secState.fu,
     prioritas: val('sec-prioritas'),
     detailLaporan: val('sec-detail-laporan'),
-    fotoPiket: val('sec-foto-piket'),
-    fotoSurat: val('sec-foto-surat'),
-    fotoGenset: val('sec-foto-genset'),
+    fotoPiket: isPiket ? val('sec-foto-piket') : '',
+    fotoSurat: val('sec-kegiatan') === 'Surat dan Paket' ? val('sec-foto-surat') : '',
+    fotoCctv: isCctv ? val('sec-foto-cctv') : '',
     fotoFollowUp: val('sec-foto-fu'),
   };
 
@@ -3480,7 +3592,8 @@ function resetForm(role) {
       drvState = { fu: 'N', tipeKeg: '' };
     } else if (role === 'security') {
       secState = { kantor: '', jenisKeg: '', statusKend: '', tipeKend: '',
-                   kondisiAccu: '', kondisiRadiator: '', fu: 'N', kejadian: 'N', statusSurat: 'Belum' };
+                   kondisiAccu: '', kondisiRadiator: '', fu: 'N', kejadian: 'N', statusSurat: 'Belum',
+                   cctvKondisi: '', cctvRekaman: '', cctvTemuan: '' };
     }
 
     // 4. Reset visual: hapus class 'active' & 'checked' di dalam screen
@@ -3508,7 +3621,7 @@ function resetForm(role) {
     const photoFields = {
       cs: ['cs-foto'],
       driver: ['drv-foto-bbm', 'drv-foto-rekap', 'drv-foto-kondisi', 'drv-foto-fu'],
-      security: ['sec-foto-piket', 'sec-foto-surat', 'sec-foto-genset', 'sec-foto-fu'],
+      security: ['sec-foto-piket', 'sec-foto-surat', 'sec-foto-cctv', 'sec-foto-fu'],
     };
     (photoFields[role] || []).forEach(id => {
       try {
@@ -4113,6 +4226,7 @@ function renderList(role, filter) {
       if (jkRaw === 'Piket Keamanan') {
         const kp = lookupKegiatanPiket(r.KegiatanPiket||r.KegiatanPiketDilakukan||'');
         detail = `Shift: ${r.Shift||'-'} &bull; ${kp}`;
+        if (_s(r.KondisiAccu)) detail += ` &bull; Genset: Accu ${r.KondisiAccu}, Radiator ${r.KondisiRadiator||'-'}, BBM ${r.StokBBMGenset||'-'}`;
       } else if (jkRaw === 'Pencatatan Kendaraan') {
         const kend = lookupKendaraan(r.KendaraanDinas);
         const kep  = lookupKeperluan(r.Keperluan);
@@ -4121,6 +4235,8 @@ function renderList(role, filter) {
         detail = `${r.JenisPaket||'-'} &bull; ${r.Pengirim||'-'} → ${r.Penerima||'-'} &bull; ${r.StatusPengiriman||'-'}`;
       } else if (jkRaw === 'Pengecekan Genset') {
         detail = `Accu: ${r.KondisiAccu||'-'} &bull; Radiator: ${r.KondisiRadiator||'-'} &bull; BBM: ${r.StokBBMGenset||'-'}`;
+      } else if (jkRaw === 'Monitoring CCTV') {
+        detail = `Shift: ${r.Shift||'-'} &bull; Kamera: ${r.KondisiCCTV||'-'} &bull; Rekaman: ${r.StatusRekamanCCTV||'-'}`;
       }
     } else if (role === 'driver') {
       const namaJk = lookupKegiatanDriver(jkRaw);
@@ -4378,7 +4494,7 @@ function buildFotoGrid(r, role) {
   const fields = role === 'driver'
     ? ['Foto','FotoBBM','FotoKondisiSebelum','FotoKondisiSesudah','FotoKebersihanDalam','FotoKebersihanLuar','FotoTambahan','FotoKondisiKendaraan']
     : role === 'security'
-    ? ['Foto','FotoPiket','FotoSurat','FotoGenset']
+    ? ['Foto','FotoPiket','FotoSurat','FotoGenset','FotoKondisiGenset/Radiator','FotoFollowUp','FotoFollowUp ']
     : ['Foto'];
   fields.forEach(f => { const v = r[f]; if (v && String(v).trim() && !urls.includes(String(v).trim())) urls.push(String(v).trim()); });
   if (!urls.length) return '<span style="color:var(--text3);font-size:12px">Tidak ada foto</span>';
@@ -4789,8 +4905,12 @@ const LAPORAN_CONFIG = {
         { label: 'Shift',                    fn: r => r.Shift || r.ShiftLainnya },
         { label: 'Kegiatan Piket Dilakukan', fn: r => lookupKegiatanPiket(_s(r.KegiatanPiketDilakukan || r.KegiatanPiket || '')) },
         { label: 'Ada Follow Up',            fn: r => _s(r.PerluFollowUp) === 'Y' ? 'Ya' : 'Tidak' },
+        { label: 'Genset: Kondisi Accu',     fn: r => r.KondisiAccu },
+        { label: 'Genset: Kondisi Radiator', fn: r => r.KondisiRadiator },
+        { label: 'Genset: Stok BBM',         fn: r => r.StokBBMGenset },
         { label: 'Detail Laporan/Kejadian',  fn: r => r.DetailLaporan },
         { label: 'Link Foto',                fn: r => r._fotoOpen || r._foto || r.Foto || r.FotoPiket },
+        { label: 'Link Foto Follow Up',      fn: r => r['FotoFollowUp '] || r.FotoFollowUp },
       ]
     },
     'Pencatatan Kendaraan': {
@@ -4827,14 +4947,37 @@ const LAPORAN_CONFIG = {
     },
     'Pengecekan Genset': {
       label: 'Pengecekan Genset',
-      matchFn: r => _s(r.JenisKegiatan || r.Kegiatan || '').toLowerCase().includes('genset'),
+      // Lama: JenisKegiatan = Pengecekan Genset. Mulai 2027: dicatat di Piket (kolom KondisiAccu terisi).
+      matchFn: r => _s(r.JenisKegiatan || r.Kegiatan || '').toLowerCase().includes('genset') || !!_s(r.KondisiAccu),
       cols: [
         { label: 'Tanggal',         fn: r => r.Tanggal },
         { label: 'Kantor',          fn: r => r.Kantor },
+        { label: 'Dicatat Melalui', fn: r => _s(r.JenisKegiatan || r.Kegiatan) },
         { label: 'Kondisi Accu',    fn: r => r.KondisiAccu },
         { label: 'Kondisi Radiator',fn: r => r.KondisiRadiator },
         { label: 'Stok BBM Genset', fn: r => r.StokBBMGenset },
+        { label: 'Ada Follow Up',   fn: r => _s(r.PerluFollowUp) === 'Y' ? 'Ya' : 'Tidak' },
+        { label: 'Detail Laporan',  fn: r => r.DetailLaporan },
         { label: 'Link Foto',       fn: r => r._fotoOpen || r._foto || r.Foto || r.FotoGenset },
+        { label: 'Link Foto Follow Up', fn: r => r['FotoFollowUp '] || r.FotoFollowUp },
+      ]
+    },
+    'Monitoring CCTV': {
+      label: 'Monitoring CCTV',
+      matchFn: r => _s(r.JenisKegiatan || r.Kegiatan || '').toLowerCase().includes('cctv'),
+      cols: [
+        { label: 'Tanggal',            fn: r => r.Tanggal },
+        { label: 'Kantor',             fn: r => r.Kantor },
+        { label: 'Shift',              fn: r => r.Shift },
+        { label: 'Kondisi Kamera',     fn: r => r.KondisiCCTV },
+        { label: 'Kamera Bermasalah',  fn: r => r.KameraBermasalah },
+        { label: 'Status Rekaman',     fn: r => r.StatusRekamanCCTV },
+        { label: 'Temuan',             fn: r => r.KejadianKhusus },
+        { label: 'Keterangan Temuan',  fn: r => r.DetailKejadian },
+        { label: 'Ada Follow Up',      fn: r => _s(r.PerluFollowUp) === 'Y' ? 'Ya' : 'Tidak' },
+        { label: 'Detail Laporan',     fn: r => r.DetailLaporan },
+        { label: 'Link Foto',          fn: r => r._fotoOpen || r._foto || r.Foto },
+        { label: 'Link Foto Follow Up',fn: r => r['FotoFollowUp '] || r.FotoFollowUp },
       ]
     },
   },
